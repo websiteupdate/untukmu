@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You Are My Love</title>
+<style>
+* { margin: 0; padding: 0; }
+body {
+  background: black;
+  overflow: hidden;
+  font-family: 'Courier New', monospace;
+}
+
+/* EFEK HUJAN MATRIX */
+canvas {
+  position: absolute;
+  top: 0; left: 0;
+}
+
+/* TEKS TENGAH */
+.text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  color: #0ff;
+  font-size: 8vw;
+  font-weight: bold;
+  text-align: center;
+  letter-spacing: 10px;
+  text-shadow: 0 0 20px #0ff;
+  opacity: 0;
+  transition: opacity 1s;
+}
+.text.show { opacity: 1; }
+
+/* HATI */
+.heart {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 25vw;
+  color: #ff0080;
+  text-shadow: 0 0 40px #ff0080;
+  opacity: 0;
+  transition: opacity 2s;
+}
+.heart.show { opacity: 1; }
+.heart-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-size: 2.5vw;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 2s 1s; /* muncul 1 detik setelah hati */
+}
+.heart-text.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="text" id="countdown"></div>
+<div class="heart" id="heart">❤️</div>
+<div class="heart-text" id="heartText">I Love ❤️ You Sayang</div>
+
+<script>
+// 1. EFEK HUJAN MATRIX
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const letters = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+const drops = [];
+
+for(let i = 0; i < columns; i++) drops[i] = 1;
+
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#ff00ff'; // warna pink matrix
+  ctx.font = fontSize + 'px monospace';
+
+  for(let i = 0; i < drops.length; i++) {
+    const text = letters[Math.floor(Math.random() * letters.length)];
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+    if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+setInterval(drawMatrix, 33);
+
+// 2. ANIMASI TEKS 3 2 1 YOU ARE MY LOVE
+const words = ["3", "2", "1", "You", "Are", "My", "Love"];
+const countdownEl = document.getElementById('countdown');
+const heartEl = document.getElementById('heart');
+const heartTextEl = document.getElementById('heartText');
+let index = 0;
+
+function showNextWord() {
+  if(index < words.length) {
+    countdownEl.innerText = words[index];
+    countdownEl.classList.add('show');
+    setTimeout(() => {
+      countdownEl.classList.remove('show');
+      index++;
+      setTimeout(showNextWord, 500);
+    }, 1000);
+  } else {
+    // SETELAH SELESAI MUNCULIN HATI
+    heartEl.classList.add('show');
+    heartTextEl.classList.add('show');
+  }
+}
+setTimeout(showNextWord, 2000); // mulai setelah 2 detik
+
+// resize canvas pas layar diganti
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
